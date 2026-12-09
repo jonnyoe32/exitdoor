@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+reports/
+
+# local tooling
+.idea/
+
+# the demo video is published as a GitHub Release asset, not committed
+video/*.mp4

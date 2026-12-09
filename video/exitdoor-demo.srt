@@ -1,0 +1,116 @@
+1
+00:00:04,700 --> 00:00:08,778
+On long-tail Solana tokens, the price on the chart isn't the price you get.
+
+2
+00:00:08,878 --> 00:00:11,458
+What matters is whether you can actually get out.
+
+3
+00:00:11,558 --> 00:00:16,483
+ExitDoor answers that for every position in a wallet, using CoinGecko's onchain data.
+
+4
+00:00:17,183 --> 00:00:20,239
+Paste a wallet address, or connect Phantom, read-only.
+
+5
+00:00:20,339 --> 00:00:26,739
+ExitDoor reads SOL and every SPL and Token 2022 holding straight from Solana mainnet,
+
+6
+00:00:26,839 --> 00:00:31,091
+then prices each token with CoinGecko's Solana onchain endpoints.
+
+7
+00:00:31,191 --> 00:00:33,550
+No signatures. Nothing is ever sent.
+
+8
+00:00:34,250 --> 00:00:36,935
+This is a real public wallet, scanned live.
+
+9
+00:00:37,035 --> 00:00:40,393
+Four priced positions, worth five hundred and ninety dollars.
+
+10
+00:00:40,493 --> 00:00:44,443
+Estimated cost to exit everything right now: forty-four dollars.
+
+11
+00:00:44,543 --> 00:00:48,086
+And a hundred percent of the value is flagged caution or trapped.
+
+12
+00:00:48,186 --> 00:00:55,376
+Seven more tokens have no CoinGecko onchain price at all, so ExitDoor lists them as unknown, instead of guessing.
+
+13
+00:00:56,076 --> 00:01:07,665
+For each token you get the exit price impact, the exit cost in dollars, the time to exit at ten percent of daily volume, daily volatility, one-day value at risk, and the maximum size you should hold.
+
+14
+00:01:07,765 --> 00:01:15,964
+GTA6 is the biggest: five hundred and fifty-eight dollars, six percent impact, and a maximum size of about forty-four dollars.
+
+15
+00:01:16,064 --> 00:01:21,814
+Bluenami has no volume, and chan would lose its whole value to price impact, so both are trapped.
+
+16
+00:01:22,514 --> 00:01:24,177
+Click a row for the decision log.
+
+17
+00:01:24,277 --> 00:01:29,991
+The deepest pool holds about fifteen thousand dollars, and only two of twenty pools pass the trust filter.
+
+18
+00:01:30,091 --> 00:01:35,144
+Every rule shows its value, its threshold, and the exact CoinGecko endpoint behind it.
+
+19
+00:01:35,244 --> 00:01:41,168
+Here the binding cap is volatility, so ExitDoor suggests trimming about five hundred and fourteen dollars.
+
+20
+00:01:41,868 --> 00:01:43,473
+The numbers have to be right.
+
+21
+00:01:43,573 --> 00:01:49,659
+For SOL, thirty-two pools pair it with junk tokens, and claim nearly ten billion dollars of liquidity.
+
+22
+00:01:49,759 --> 00:01:56,449
+That kind of liquidity can be faked, so ExitDoor ignores it, counts the six real pools, and shows you what it threw away.
+
+23
+00:01:57,149 --> 00:01:59,276
+Before you buy, use plan mode.
+
+24
+00:01:59,376 --> 00:02:02,363
+Can this market take five thousand dollars in and out?
+
+25
+00:02:02,463 --> 00:02:08,247
+For SOL: zero point zero three percent impact, a round trip costing about thirty-three dollars,
+
+26
+00:02:08,347 --> 00:02:15,385
+and a volatility cap of three thousand seven hundred and thirty-five dollars. So, caution at this size, with the exact reason.
+
+27
+00:02:16,085 --> 00:02:22,741
+The maths is unit tested against explicit x times y equals k pool calculations. Twenty-seven tests pass.
+
+28
+00:02:22,841 --> 00:02:30,541
+It uses three CoinGecko onchain endpoints, runs from the readme with a free CoinGecko key, and writes every assumption into the report.
+
+29
+00:02:31,241 --> 00:02:36,154
+ExitDoor. Know the exit before you walk in. Data by CoinGecko API.
+

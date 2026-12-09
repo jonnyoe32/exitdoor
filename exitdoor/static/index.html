@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ExitDoor: can you actually get out?</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --fg:#e6edf3; --mute:#8b949e; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --acc:#9945ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 Inter, system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  header, main, footer { max-width:1100px; margin:0 auto; padding:16px 20px; }
+  h1 { margin:8px 0 0; font-size:26px; } h1 span { color:var(--acc); }
+  .sub { color:var(--mute); margin:4px 0 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:14px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input { background:#0d1117; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font:inherit; }
+  input.addr { flex:1; min-width:300px; font-family:ui-monospace, monospace; font-size:13px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:wait; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:right; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; } th { color:var(--mute); font-weight:500; }
+  tr.pos { cursor:pointer; } tr.pos:hover { background:#1c2128; }
+  .OK { color:var(--ok); font-weight:600; } .CAUTION { color:var(--warn); font-weight:600; } .TRAPPED { color:var(--bad); font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .kpi b { display:block; font-size:22px; } .kpi small { color:var(--mute); }
+  .log { font-family:ui-monospace, monospace; font-size:12.5px; color:var(--mute); }
+  .log div { padding:2px 0; overflow-wrap:anywhere; } .log .fail { color:var(--warn); }
+  td.detail, td.detail * { white-space:normal !important; }
+  td.detail { text-align:left; }
+  .log { line-height:1.45; }
+  .mute { color:var(--mute); font-size:13px; } a { color:#58a6ff; }
+  #err { color:var(--bad); white-space:pre-wrap; }
+  details summary { cursor:pointer; color:var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Exit<span>Door</span></h1>
+  <p class="sub">Before you size into a long-tail Solana token, or while you're holding one: what would it really cost to get out, and how big should the position be?</p>
+</header>
+<main>
+  <div class="card">
+    <div class="row">
+      <button id="connect" class="ghost">Connect Phantom (read-only)</button>
+      <input id="addr" class="addr" placeholder="Solana wallet address" spellcheck="false" />
+      <input id="bankroll" type="number" min="0" step="any" placeholder="Bankroll USD (optional)" style="width:190px" />
+      <button id="scanWallet">Scan wallet</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="mint" class="addr" placeholder="…or plan a position: token mint address" spellcheck="false" />
+      <input id="size" type="number" min="0" step="any" placeholder="Size USD" style="width:120px" />
+      <button id="planToken" class="ghost">Check this size</button>
+    </div>
+    <p class="mute">Connecting only reads your public address. ExitDoor never asks you to sign or send anything.</p>
+    <div id="status" class="mute"></div><div id="err"></div>
+  </div>
+  <div id="out"></div>
+</main>
+<footer class="mute">
+  On-chain data powered by <a href="https://www.coingecko.com/en/api?utm_source=exitdoor&utm_medium=referral" target="_blank" rel="noopener">CoinGecko API</a> (GeckoTerminal onchain data).
+  Holdings read from Solana mainnet RPC. Estimates from a constant-product model, not quotes. Not financial advice.
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach(k => e.append(k)); return e; };
+const usd = (v) => v == null ? "n/a" : "$" + Number(v).toLocaleString(undefined, {maximumFractionDigits: 2});
+const pct = (v, d = 2) => v == null ? "n/a" : (v * 100).toFixed(d) + "%";
+const days = (v) => v == null ? "never" : (v < 1 ? (v * 24).toFixed(1) + " h" : v.toFixed(1) + " d");
+
+$("connect").onclick = async () => {
+  const p = window.phantom?.solana || window.solana;
+  if (!p?.isPhantom) { $("err").textContent = "Phantom not found. Paste an address instead."; return; }
+  try { const r = await p.connect(); $("addr").value = r.publicKey.toString(); } catch (e) { $("err").textContent = e.message; }
+};
+
+async function run(url) {
+  $("err").textContent = ""; $("out").replaceChildren();
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  $("status").textContent = "Reading Solana + CoinGecko data… (rate-limited, roughly 2 calls per token)";
+  try {
+    const r = await fetch(url); const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || r.statusText);
+    render(j); $("status").textContent = `Done: ${j.api_calls.length} CoinGecko calls, generated ${j.generated_local}.`;
+  } catch (e) { $("err").textContent = String(e.message || e); $("status").textContent = ""; }
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+}
+$("scanWallet").onclick = () => { const a = $("addr").value.trim(), b = $("bankroll").value; if (a) run(`/api/wallet/${encodeURIComponent(a)}` + (b ? `?bankroll=${b}` : "")); };
+$("planToken").onclick = () => { const m = $("mint").value.trim(), s = $("size").value; if (m && s) run(`/api/token/${encodeURIComponent(m)}?size_usd=${s}`); };
+
+function render(rep) {
+  const s = rep.summary, out = $("out");
+  const kpi = (v, l) => el("div", {className: "kpi card"}, el("b", {textContent: v}), el("small", {textContent: l}));
+  out.append(el("div", {className: "kpis"},
+    kpi(usd(s.value_analysed_usd), `analysed across ${s.positions_analysed} positions`),
+    kpi(usd(s.exit_cost_usd), "est. cost to exit everything now"),
+    kpi(pct(s.share_not_ok, 1), "of value is CAUTION or TRAPPED"),
+    kpi(usd(s.var95_1d_sum_usd), "sum of 1-day 95% VaR (no diversification)"),
+    kpi(String(s.unpriced_tokens), "tokens with no CoinGecko price")));
+  const tb = el("tbody");
+  const head = ["Token","Value","Verdict","Exit impact","Exit cost","Time to exit","Daily vol","VaR95 1d","Max size","Binding cap"];
+  const table = el("table", {}, el("thead", {}, el("tr", {}, ...head.map(h => el("th", {textContent: h})))), tb);
+  rep.results.forEach(r => {
+    const m = r.metrics, z = r.sizing;
+    const cells = [r.symbol, usd(r.value_usd), r.verdict, pct(m.exit_impact_all_pools), usd(m.exit_cost_usd), days(m.days_to_exit),
+                   pct(m.daily_vol, 1), usd(m.var95_1d_usd), usd(z.recommended_max_usd), z.binding_cap];
+    const tr = el("tr", {className: "pos", title: "click for the decision log"}, ...cells.map((c, i) => el("td", {textContent: c, className: i === 2 ? r.verdict : ""})));
+    const detail = el("tr", {hidden: true}, el("td", {colSpan: head.length, className: "detail"}, detailBox(r)));
+    tr.onclick = () => detail.hidden = !detail.hidden;
+    tb.append(tr, detail);
+  });
+  out.append(el("div", {className: "card"}, el("div", {className: "mute", textContent: "Click a row for its decision log. Data provided by CoinGecko API."}), table));
+  if (rep.unpriced.length) out.append(el("div", {className: "card"}, el("b", {textContent: "No CoinGecko onchain price (no indexed pool): treat as unexitable or unknown"}),
+    ...rep.unpriced.map(u => el("div", {className: "log", textContent: `${u.mint}  amount ${u.amount}`}))));
+  out.append(el("details", {className: "card"}, el("summary", {textContent: "Assumptions, thresholds and every API call"}),
+    el("pre", {className: "log", textContent: JSON.stringify({settings: rep.settings, api_calls: rep.api_calls, rpc_calls: rep.rpc_calls}, null, 2)})));
+}
+
+function detailBox(r) {
+  const m = r.metrics, d = m.deepest_pool, box = el("div", {style: "text-align:left; white-space:normal"});
+  if (d) box.append(el("div", {textContent: `Deepest pool: ${d.name} on ${d.dex} (${d.address}). Liquidity ${usd(d.reserve_usd)}, ${pct(m.deepest_pool_share, 1)} of usable. Selling only there: ${pct(m.exit_impact_deepest_pool)} impact.`}));
+  box.append(el("div", {textContent: `Pools usable ${m.usable_pools}/${m.pools_seen} · liquidity ${usd(m.total_reserve_usd)} · 24h volume ${usd(m.volume_24h_usd)} · dispersion ${pct(m.price_dispersion)} · max drawdown ${pct(m.max_drawdown_window, 1)} over ${m.candles} hourly candles`}));
+  if (m.untrusted_pools) box.append(el("div", {textContent: `Ignored ${m.untrusted_pools} pools paired with untrusted tokens (claimed liquidity ${usd(m.untrusted_claimed_reserve_usd)}): liquidity like that can be faked.`}));
+  if (m.round_trip_cost_usd != null) box.append(el("div", {textContent: `Round trip (in and straight out) est. cost: ${usd(m.round_trip_cost_usd)}`}));
+  box.append(el("div", {textContent: "Size caps: " + Object.entries(r.sizing.caps_usd).map(([k, v]) => `${k} ${usd(v)}`).join(" · ") + ` → trim ${usd(r.sizing.trim_usd)}`}));
+  const log = el("div", {className: "log"});
+  r.decision_log.forEach(e => log.append(el("div", {className: e.passed ? "" : "fail", textContent: `${e.passed ? "PASS" : e.level.padEnd(7)} ${e.rule} ${e.check}: ${e.value} vs ${e.threshold}  ← ${e.source}`})));
+  box.append(log);
+  return box;
+}
+</script>
+</body>
+</html>
