@@ -14,7 +14,7 @@ https://github.com/jonnyoe32/exitdoor
 Video is made: `video/exitdoor-demo.mp4` (2 min 39 s, 1080p, English voiceover, real UI and CLI on live data, captions in `video/exitdoor-demo.srt`).
 The form asks for YouTube, Loom or X. Recommended: upload `video/exitdoor-demo.mp4` to YouTube as **Unlisted** (or Loom) and paste that link here.
 Fallback link (GitHub Release v0.1.0, live 14 Dec 2026; the form lists YouTube, Loom or X, so prefer the YouTube/Loom link): https://github.com/jonnyoe32/exitdoor/releases/download/v0.1.0/exitdoor-demo.mp4
-[JON TO ADD: the YouTube/Loom link]
+**Video link (paste this): https://youtu.be/YI3eucGTJXs** (unlisted on YouTube, checked viewable 14 Dec 2026)
 
 **3. Project name and one-line pitch**
 ExitDoor: paste or connect a Solana wallet and see what it would really cost to get out of every position, how long it would take, and how big each position should be. Every verdict is traced to CoinGecko onchain data.

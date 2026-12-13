@@ -8,9 +8,9 @@ Built for the Superteam × CoinGecko **Long Tail** hackathon, Trading & Financia
 
 ## Demo video (2 min 39 s)
 
-[**Watch the demo: exitdoor-demo.mp4**](https://github.com/jonnyoe32/exitdoor/releases/download/v0.1.0/exitdoor-demo.mp4) (GitHub Release asset, 1080p, with captions in [`video/exitdoor-demo.srt`](video/exitdoor-demo.srt)). Recorded from the real web UI and CLI against live CoinGecko onchain data and Solana mainnet on 9 Dec 2026: a wallet scan, the per-token decision log, the fake-liquidity filter, plan mode and the test run.
+[**Watch the demo on YouTube**](https://youtu.be/YI3eucGTJXs) (or download [exitdoor-demo.mp4](https://github.com/jonnyoe32/exitdoor/releases/download/v0.1.0/exitdoor-demo.mp4) from the GitHub Release, 1080p, with captions in [`video/exitdoor-demo.srt`](video/exitdoor-demo.srt)). Recorded from the real web UI and CLI against live CoinGecko onchain data and Solana mainnet on 9 Dec 2026: a wallet scan, the per-token decision log, the fake-liquidity filter, plan mode and the test run.
 
-[![ExitDoor wallet scan](docs/screenshots/01_wallet_CXzn_ui.png)](https://github.com/jonnyoe32/exitdoor/releases/download/v0.1.0/exitdoor-demo.mp4)
+[![ExitDoor wallet scan](docs/screenshots/01_wallet_CXzn_ui.png)](https://youtu.be/YI3eucGTJXs)
 
 ## Who it's for and why
 
