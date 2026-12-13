@@ -8,12 +8,12 @@ Deadline: 15 Dec 2026 23:59 UTC = **Tue 16 Dec 2026, 12:59pm NZDT**. Winners are
 
 **1. Public GitHub repository**
 https://github.com/jonnyoe32/exitdoor
-(Status on 9 Dec, 4pm NZDT: the code is committed-ready in this folder but the repo is NOT created yet. My GitHub connector could not create repos or push. Follow JON_STEPS.md step 5 first, then this link is live.)
+(Public and live since Mon 14 Dec 2026, NZDT. Checked without login: repo page and README load.)
 
 **2. Demo video (≤3 min, link-viewable)**
 Video is made: `video/exitdoor-demo.mp4` (2 min 39 s, 1080p, English voiceover, real UI and CLI on live data, captions in `video/exitdoor-demo.srt`).
 The form asks for YouTube, Loom or X. Recommended: upload `video/exitdoor-demo.mp4` to YouTube as **Unlisted** (or Loom) and paste that link here.
-Fallback link, once the release exists (JON_STEPS.md step 6): https://github.com/jonnyoe32/exitdoor/releases/download/v0.1.0/exitdoor-demo.mp4
+Fallback link (GitHub Release v0.1.0, live 14 Dec 2026; the form lists YouTube, Loom or X, so prefer the YouTube/Loom link): https://github.com/jonnyoe32/exitdoor/releases/download/v0.1.0/exitdoor-demo.mp4
 [JON TO ADD: the YouTube/Loom link]
 
 **3. Project name and one-line pitch**
